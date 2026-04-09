@@ -31,11 +31,11 @@ export default function AnalysisPage() {
     },
   });
 
-  const handleAnalyze = useCallback((formData: FormData) => {
+  const handleAnalyze = useCallback((input: { youtube_url?: string; video_file?: File }) => {
     setError(null);
     setResult(null);
     setIsAnalyzing(true);
-    analyzeMatch.mutate({ data: formData });
+    analyzeMatch.mutate({ data: input });
   }, [analyzeMatch]);
 
   const handleNewAnalysis = useCallback(() => {

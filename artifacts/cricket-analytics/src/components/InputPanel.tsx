@@ -1,7 +1,12 @@
 import { useState, useRef } from "react";
 
+interface AnalyzeInput {
+  youtube_url?: string;
+  video_file?: File;
+}
+
 interface InputPanelProps {
-  onAnalyze: (formData: FormData) => void;
+  onAnalyze: (input: AnalyzeInput) => void;
   isAnalyzing: boolean;
   hasResult: boolean;
   onNewAnalysis: () => void;
@@ -35,17 +40,13 @@ export default function InputPanel({ onAnalyze, isAnalyzing, hasResult, onNewAna
         setInputError("Please enter a valid YouTube URL");
         return;
       }
-      const fd = new FormData();
-      fd.append("youtube_url", youtubeUrl.trim());
-      onAnalyze(fd);
+      onAnalyze({ youtube_url: youtubeUrl.trim() });
     } else {
       if (!videoFile) {
         setInputError("Please select a video file (.mp4 or .avi)");
         return;
       }
-      const fd = new FormData();
-      fd.append("video_file", videoFile);
-      onAnalyze(fd);
+      onAnalyze({ video_file: videoFile });
     }
   };
 
