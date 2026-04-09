@@ -1,15 +1,16 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Cricket Analytics API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: analysis
+    description: Cricket match analysis operations
 paths:
   /healthz:
     get:
@@ -24,6 +25,81 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /analyze:
+    post:
+      operationId: analyzeMatch
+      tags: [analysis]
+      summary: Analyze a cricket match video
+      description: Analyzes a cricket match video from file upload or YouTube URL and returns analytics data
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                youtube_url:
+                  type: string
+                  description: YouTube URL of the cricket match video
+                video_file:
+                  type: string
+                  format: binary
+                  description: Video file (.mp4 or .avi)
+      responses:
+        "200":
+          description: Analysis results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisResult"
+        "400":
+          description: Bad request - missing or invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error during analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /analysis/{analysisId}:
+    get:
+      operationId: getAnalysis
+      tags: [analysis]
+      summary: Get analysis result by ID
+      parameters:
+        - name: analysisId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisResult"
+        "404":
+          description: Analysis not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /analyses:
+    get:
+      operationId: listAnalyses
+      tags: [analysis]
+      summary: List all past analyses
+      responses:
+        "200":
+          description: List of analyses
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisList"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +109,198 @@ components:
           type: string
       required:
         - status
-
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        detail:
+          type: string
+      required:
+        - error
+    TrajectoryPoint:
+      type: object
+      properties:
+        frame:
+          type: integer
+        x:
+          type: number
+        y:
+          type: number
+        z:
+          type: number
+        confidence:
+          type: number
+      required:
+        - frame
+        - x
+        - y
+        - confidence
+    WagonWheelPoint:
+      type: object
+      properties:
+        angle:
+          type: number
+          description: Angle in degrees from pitch center
+        distance:
+          type: number
+          description: Distance from pitch center (0-1 normalized)
+        runs:
+          type: integer
+          description: Runs scored on this shot
+        shot_type:
+          type: string
+          description: Type of shot (e.g., drive, pull, cut)
+      required:
+        - angle
+        - distance
+        - runs
+    ModelMetrics:
+      type: object
+      properties:
+        accuracy:
+          type: number
+        precision:
+          type: number
+        recall:
+          type: number
+        fps:
+          type: number
+        error_rate:
+          type: number
+      required:
+        - accuracy
+        - precision
+        - recall
+        - fps
+        - error_rate
+    OverData:
+      type: object
+      properties:
+        over:
+          type: integer
+        runs:
+          type: integer
+        wickets:
+          type: integer
+        balls:
+          type: integer
+      required:
+        - over
+        - runs
+        - wickets
+        - balls
+    AnalysisResult:
+      type: object
+      properties:
+        id:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        source:
+          type: string
+          description: Video source (filename or YouTube URL)
+        status:
+          type: string
+          enum: [processing, completed, failed]
+        total_balls:
+          type: integer
+        runs:
+          type: integer
+        fours:
+          type: integer
+        sixes:
+          type: integer
+        ones:
+          type: integer
+        twos:
+          type: integer
+        threes:
+          type: integer
+        wickets:
+          type: integer
+        extras:
+          type: integer
+        strike_rate:
+          type: number
+        over_data:
+          type: array
+          items:
+            $ref: "#/components/schemas/OverData"
+        trajectory:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrajectoryPoint"
+        wagon_wheel:
+          type: array
+          items:
+            $ref: "#/components/schemas/WagonWheelPoint"
+        model_comparison:
+          type: object
+          properties:
+            yolov8:
+              $ref: "#/components/schemas/ModelMetrics"
+            hybrid:
+              $ref: "#/components/schemas/ModelMetrics"
+          required:
+            - yolov8
+            - hybrid
+        video_url:
+          type: string
+          description: URL of processed video with overlays
+        processing_time_seconds:
+          type: number
+      required:
+        - id
+        - created_at
+        - source
+        - status
+        - total_balls
+        - runs
+        - fours
+        - sixes
+        - ones
+        - twos
+        - threes
+        - wickets
+        - over_data
+        - trajectory
+        - wagon_wheel
+        - model_comparison
+    AnalysisSummary:
+      type: object
+      properties:
+        id:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        source:
+          type: string
+        status:
+          type: string
+          enum: [processing, completed, failed]
+        runs:
+          type: integer
+        total_balls:
+          type: integer
+      required:
+        - id
+        - created_at
+        - source
+        - status
+        - runs
+        - total_balls
+    AnalysisList:
+      type: object
+      properties:
+        analyses:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnalysisSummary"
+        total:
+          type: integer
+      required:
+        - analyses
+        - total

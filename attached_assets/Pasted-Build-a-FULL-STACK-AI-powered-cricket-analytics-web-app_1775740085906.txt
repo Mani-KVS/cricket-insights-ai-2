@@ -1,0 +1,233 @@
+Build a FULL-STACK AI-powered cricket analytics web application similar to IPL analytics platforms.
+
+⚠️ STRICT REQUIREMENTS:
+- DO NOT generate any demo data or pre-filled analytics
+- The system MUST require user input (video upload or YouTube link)
+- Dashboard must remain EMPTY until analysis is completed
+- ALL analytics must come from backend processing
+
+--------------------------------------------------
+
+🎯 1. INPUT SECTION (TOP - MANDATORY)
+
+Create a modern UI input panel at the top of the page using Next.js (App Router) + TypeScript + Tailwind CSS.
+
+Include:
+1. Video Upload Button (accept .mp4, .avi)
+2. YouTube URL input field
+3. "Analyze Match" button
+
+Behavior:
+- Disable analytics section initially
+- When button is clicked:
+  - Validate input (either file or URL required)
+  - Show loading spinner: "Analyzing Match..."
+  - Send request to backend API (/analyze)
+
+--------------------------------------------------
+
+⚙️ 2. BACKEND (FastAPI + AI PIPELINE)
+
+Create a Python FastAPI backend.
+
+Endpoint:
+POST /analyze
+
+Input:
+- video file OR YouTube URL
+
+Processing Pipeline:
+
+1. If URL:
+   - Download video using yt-dlp
+
+2. Extract frames using OpenCV
+
+3. Run AI Models:
+   - YOLOv8 (Ultralytics) for ball detection
+   - Hybrid Model = YOLOv8 + DeepSORT or Optical Flow
+
+4. Track ball across frames
+
+5. Detect events:
+   - Singles, Doubles, Triples
+   - Fours, Sixes
+   - Wickets
+
+6. Ball trajectory prediction:
+   - Use Kalman Filter OR LSTM
+
+7. Generate:
+   - Wagon wheel coordinates
+   - Trajectory data points
+
+8. Model comparison metrics:
+   - Accuracy
+   - Precision
+   - Recall
+   - FPS (speed)
+   - Error rate
+
+Return JSON:
+
+{
+  "total_balls": number,
+  "runs": number,
+  "fours": number,
+  "sixes": number,
+  "ones": number,
+  "twos": number,
+  "threes": number,
+  "wickets": number,
+  "trajectory": [...],
+  "wagon_wheel": [...],
+  "model_comparison": {
+    "yolov8": {...},
+    "hybrid": {...}
+  }
+}
+
+--------------------------------------------------
+
+📊 3. FRONTEND DASHBOARD (ONLY AFTER RESPONSE)
+
+Framework:
+- Next.js (TypeScript)
+- Tailwind CSS
+- Chart.js or Recharts
+
+Render ONLY after API response.
+
+Include:
+
+1. Summary Cards:
+   - Total Balls
+   - Runs
+   - Fours
+   - Sixes
+   - Singles / Doubles / Triples
+   - Wickets
+
+2. Charts:
+   - Run distribution (bar chart)
+   - Over progression (line chart)
+
+3. Visualizations:
+   - Interactive Wagon Wheel (SVG or Canvas)
+   - Ball trajectory overlay
+
+--------------------------------------------------
+
+🤖 4. MODEL COMPARISON SECTION
+
+Display side-by-side comparison:
+
+- YOLOv8 vs Hybrid Model
+
+Metrics:
+- Accuracy
+- Precision
+- Recall
+- FPS
+- Error Rate
+
+Use:
+- Cards + Graphs
+
+--------------------------------------------------
+
+🎥 5. VIDEO PLAYER
+
+- Show processed video
+- Overlay:
+  - Bounding boxes (ball detection)
+  - Trajectory path
+
+--------------------------------------------------
+
+🏟️ 6. 3D STADIUM VISUALIZATION
+
+Use Three.js
+
+Render:
+- Cricket ground
+- Pitch
+- Stumps
+- Batsman
+- Bowler
+
+Animate:
+- Ball trajectory in 3D
+- Shot direction
+
+--------------------------------------------------
+
+📁 PROJECT STRUCTURE
+
+frontend/
+  app/
+  components/
+  lib/
+
+backend/
+  main.py
+  utils/
+  models/
+
+uploads/
+
+--------------------------------------------------
+
+⚡ TECH STACK
+
+Frontend:
+- Next.js (App Router, TypeScript)
+- Tailwind CSS
+- Chart.js / Recharts
+- Three.js
+
+Backend:
+- FastAPI
+- OpenCV
+- YOLOv8 (Ultralytics)
+- DeepSORT / Optical Flow
+
+--------------------------------------------------
+
+🚨 IMPORTANT RULES
+
+- NO HARDCODED DATA
+- NO MOCK DATA
+- MUST call backend
+- MUST wait for input before rendering dashboard
+- MUST show loading state
+
+--------------------------------------------------
+
+🚀 OUTPUT REQUIRED
+
+Generate:
+1. Full frontend (Next.js + TSX)
+2. Full backend (FastAPI)
+3. AI processing pipeline code
+4. API integration
+5. Instructions to run in:
+   - Replit
+   - VS Code
+   - Google Colab
+
+--------------------------------------------------
+
+🎯 FINAL GOAL
+
+The system must:
+✔ Accept real video input
+✔ Process using AI models
+✔ Generate real analytics dynamically
+✔ Show results ONLY after processing
+✔ Include model comparison
+✔ Include 3D stadium visualization
+
+--------------------------------------------------
+
+Make the UI modern, responsive, and similar to IPL analytics dashboards.
